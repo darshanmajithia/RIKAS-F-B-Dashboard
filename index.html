@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIKAS Hospitality Group — F&B Financial Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --blue: #1A56DB;
+    --blue-light: #EBF4FF;
+    --green: #0D9E6A;
+    --green-light: #ECFDF5;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --purple: #7C3AED;
+    --bg: #F7F9FC;
+    --sidebar: #FFFFFF;
+    --panel: #FFFFFF;
+    --text-dark: #111827;
+    --text-mid: #4B5563;
+    --text-light: #9CA3AF;
+    --border: #E5E7EB;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    display: flex;
+    min-height: 100vh;
+    font-size: 13px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 200px;
+    min-width: 200px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar-brand {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--blue);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .brand-logo span {
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .brand-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dark);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-section {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 8px 8px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-mid);
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--bg); color: var(--text-dark); }
+  .nav-item.active { background: var(--blue-light); color: var(--blue); }
+
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-avatar {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .avatar-info { flex: 1; min-width: 0; }
+  .avatar-name { font-size: 11px; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar-role { font-size: 10px; color: var(--text-light); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .page-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .tab-group {
+    display: flex;
+    gap: 2px;
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 3px;
+  }
+
+  .tab {
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text-light);
+    transition: all 0.15s;
+  }
+
+  .tab.active { background: var(--panel); color: var(--blue); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .outlet-select {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-dark);
+    background: white;
+    cursor: pointer;
+  }
+
+  .badge-live {
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── CONTENT ── */
+  .content {
+    padding: 20px 24px;
+    flex: 1;
+  }
+
+  /* ── ALERT STRIP ── */
+  .alert-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .alert-card {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 3px solid transparent;
+  }
+
+  .alert-card.danger { border-left-color: var(--red); background: var(--red-light); }
+  .alert-card.warning { border-left-color: var(--amber); background: var(--amber-light); }
+  .alert-card.success { border-left-color: var(--green); background: var(--green-light); }
+
+  .alert-icon { font-size: 16px; }
+
+  .alert-text { flex: 1; }
+  .alert-title { font-size: 11px; font-weight: 700; }
+  .alert-desc { font-size: 10px; color: var(--text-mid); margin-top: 1px; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+    border-top: 3px solid transparent;
+  }
+
+  .kpi-card.blue { border-top-color: var(--blue); }
+  .kpi-card.green { border-top-color: var(--green); }
+  .kpi-card.amber { border-top-color: var(--amber); }
+  .kpi-card.red { border-top-color: var(--red); }
+  .kpi-card.purple { border-top-color: var(--purple); }
+
+  .kpi-label { font-size: 10px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: var(--text-dark); line-height: 1; }
+  .kpi-sub { font-size: 10px; color: var(--text-light); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+
+  .kpi-delta.up { background: var(--green-light); color: var(--green); }
+  .kpi-delta.down { background: var(--red-light); color: var(--red); }
+  .kpi-delta.neutral { background: var(--blue-light); color: var(--blue); }
+
+  /* ── CHARTS ROW ── */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .panel-title { font-size: 12px; font-weight: 700; color: var(--text-dark); }
+  .panel-sub { font-size: 10px; color: var(--text-light); margin-top: 1px; }
+
+  .chart-wrap { position: relative; }
+
+  /* ── TABLE ── */
+  .outlet-table-wrap {
+    margin-bottom: 16px;
+  }
+
+  .outlet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  .outlet-table thead tr {
+    background: var(--bg);
+  }
+
+  .outlet-table th {
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .outlet-table th.right { text-align: right; }
+
+  .outlet-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-mid);
+  }
+
+  .outlet-table td.right { text-align: right; font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  .outlet-table tbody tr:hover { background: var(--blue-light); }
+
+  .outlet-name { font-weight: 600; color: var(--text-dark); }
+
+  .status-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .status-badge.on-track { background: var(--green-light); color: var(--green); }
+  .status-badge.at-risk { background: var(--amber-light); color: var(--amber); }
+  .status-badge.off-track { background: var(--red-light); color: var(--red); }
+
+  .progress-bar-wrap { width: 70px; background: var(--bg); border-radius: 3px; height: 5px; display: inline-block; vertical-align: middle; margin-right: 4px; }
+  .progress-bar { height: 5px; border-radius: 3px; }
+
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .cost-breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .cost-item {
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 10px 12px;
+    border-left: 3px solid transparent;
+  }
+
+  .cost-item.food { border-left-color: var(--blue); }
+  .cost-item.beverage { border-left-color: var(--purple); }
+  .cost-item.labour { border-left-color: var(--amber); }
+  .cost-item.overhead { border-left-color: var(--green); }
+
+  .cost-label { font-size: 9px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; }
+  .cost-pct { font-size: 20px; font-weight: 700; color: var(--text-dark); margin: 2px 0; }
+  .cost-vs { font-size: 9px; }
+  .cost-vs.over { color: var(--red); }
+  .cost-vs.under { color: var(--green); }
+  .cost-vs.ok { color: var(--text-light); }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo"><span>RK</span></div>
+    <div class="brand-name">RIKAS Group</div>
+    <div class="brand-sub">Finance Intelligence</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      P&amp;L Overview
+    </button>
+    <button class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,12 5,7 9,10 15,3"/></svg>
+      Revenue Trends
+    </button>
+    <button class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg>
+      Cost Analysis
+    </button>
+    <div class="nav-section">Operations</div>
+    <button class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1"/><path d="M5 3V1M11 3V1M1 7h14"/></svg>
+      Budget vs Actual
+    </button>
+    <button class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v14M1 8h14"/></svg>
+      Outlet Scorecard
+    </button>
+    <button class="nav-item" onclick="setNav(this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13V6l5-4 5 4v7"/><rect x="6" y="9" width="4" height="4"/></svg>
+      Procurement
+    </button>
+  </nav>
+  <div class="sidebar-avatar">
+    <div class="avatar">DM</div>
+    <div class="avatar-info">
+      <div class="avatar-name">CA D. Majithia</div>
+      <div class="avatar-role">Finance BP</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-title">F&amp;B Financial Dashboard</div>
+      </div>
+      <div class="tab-group">
+        <button class="tab active" onclick="setTab(this,'WTD')">WTD</button>
+        <button class="tab" onclick="setTab(this,'MTD')">MTD</button>
+        <button class="tab" onclick="setTab(this,'QTD')">QTD</button>
+        <button class="tab" onclick="setTab(this,'YTD')">YTD</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <select class="outlet-select" onchange="onOutletChange(this.value)">
+        <option value="all">All Outlets</option>
+        <option value="coya">COYA Dubai</option>
+        <option value="nusr">Nusr-Et Dubai</option>
+        <option value="twiga">TWIGA Dubai</option>
+        <option value="gaia">GAIA Restaurant</option>
+        <option value="sushisamba">SushiSamba</option>
+      </select>
+      <span class="badge-live">● LIVE</span>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ALERT STRIP -->
+    <div class="alert-strip">
+      <div class="alert-card danger">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-text">
+          <div class="alert-title">Food Cost Overrun — Nusr-Et</div>
+          <div class="alert-desc">Food cost at 36.2% vs 32% budget (+4.2 pp)</div>
+        </div>
+      </div>
+      <div class="alert-card warning">
+        <div class="alert-icon">📉</div>
+        <div class="alert-text">
+          <div class="alert-title">Revenue Below Forecast — TWIGA</div>
+          <div class="alert-desc">MTD revenue AED 1.2M vs AED 1.5M target (−20%)</div>
+        </div>
+      </div>
+      <div class="alert-card success">
+        <div class="alert-icon">✅</div>
+        <div class="alert-text">
+          <div class="alert-title">COYA Outperforming Budget</div>
+          <div class="alert-desc">EBITDA margin 28.4% vs 24% budget (+4.4 pp)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value" id="kpi-rev">AED 8.4M</div>
+        <div class="kpi-sub" id="kpi-rev-sub">vs AED 8.1M budget</div>
+        <div class="kpi-delta up" id="kpi-rev-delta">▲ +3.7%</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Gross Profit Margin</div>
+        <div class="kpi-value" id="kpi-gp">62.4%</div>
+        <div class="kpi-sub" id="kpi-gp-sub">vs 63.0% budget</div>
+        <div class="kpi-delta down" id="kpi-gp-delta">▼ −0.6 pp</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Food Cost %</div>
+        <div class="kpi-value" id="kpi-fc">33.8%</div>
+        <div class="kpi-sub" id="kpi-fc-sub">Budget: 32.0%</div>
+        <div class="kpi-delta down" id="kpi-fc-delta">▼ +1.8 pp over</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Labour Cost %</div>
+        <div class="kpi-value" id="kpi-lc">24.1%</div>
+        <div class="kpi-sub" id="kpi-lc-sub">Budget: 25.0%</div>
+        <div class="kpi-delta up" id="kpi-lc-delta">▲ −0.9 pp fav</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">EBITDA Margin</div>
+        <div class="kpi-value" id="kpi-ebitda">19.6%</div>
+        <div class="kpi-sub" id="kpi-ebitda-sub">vs 18.5% budget</div>
+        <div class="kpi-delta up" id="kpi-ebitda-delta">▲ +1.1 pp</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Revenue vs Budget — Monthly Trend</div>
+            <div class="panel-sub">All outlets combined | AED Thousands</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="revChart"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Revenue by Outlet</div>
+            <div class="panel-sub">MTD contribution %</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTLET TABLE -->
+    <div class="panel outlet-table-wrap">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Outlet P&amp;L Scorecard</div>
+          <div class="panel-sub">Current period | Key cost driver breakdown per outlet</div>
+        </div>
+      </div>
+      <table class="outlet-table">
+        <thead>
+          <tr>
+            <th>Outlet</th>
+            <th class="right">Revenue (AED)</th>
+            <th class="right">vs Budget</th>
+            <th class="right">Food Cost %</th>
+            <th class="right">Bev Cost %</th>
+            <th class="right">Labour %</th>
+            <th class="right">EBITDA %</th>
+            <th>Budget Attainment</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="outletTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">F&amp;B Cost Driver Breakdown</div>
+            <div class="panel-sub">Group average — actual vs budget</div>
+          </div>
+        </div>
+        <div class="cost-breakdown-grid">
+          <div class="cost-item food">
+            <div class="cost-label">Food Cost</div>
+            <div class="cost-pct">33.8%</div>
+            <div class="cost-vs over">▲ +1.8 pp vs 32% budget</div>
+          </div>
+          <div class="cost-item beverage">
+            <div class="cost-label">Beverage Cost</div>
+            <div class="cost-pct">22.4%</div>
+            <div class="cost-vs ok">≈ On budget (22.5%)</div>
+          </div>
+          <div class="cost-item labour">
+            <div class="cost-label">Labour Cost</div>
+            <div class="cost-pct">24.1%</div>
+            <div class="cost-vs under">▼ −0.9 pp vs 25% budget</div>
+          </div>
+          <div class="cost-item overhead">
+            <div class="cost-label">Overhead / Opex</div>
+            <div class="cost-pct">12.1%</div>
+            <div class="cost-vs under">▼ −0.4 pp vs 12.5% budget</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Spend Per Cover — Trend</div>
+            <div class="panel-sub">Average AED per guest | Rolling 6 months</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:160px">
+          <canvas id="coverChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ── DATA ──
+const DATA = {
+  WTD: { rev: 'AED 2.1M', revSub: 'vs AED 2.0M budget', revDelta: '▲ +5.0%', revDeltaDir: 'up',
+         gp: '62.8%', gpSub: 'vs 63.0% budget', gpDelta: '▼ −0.2 pp', gpDeltaDir: 'down',
+         fc: '33.2%', fcSub: 'Budget: 32.0%', fcDelta: '▼ +1.2 pp over', fcDeltaDir: 'down',
+         lc: '23.8%', lcSub: 'Budget: 25.0%', lcDelta: '▲ −1.2 pp fav', lcDeltaDir: 'up',
+         eb: '20.1%', ebSub: 'vs 18.5% budget', ebDelta: '▲ +1.6 pp', ebDeltaDir: 'up' },
+  MTD: { rev: 'AED 8.4M', revSub: 'vs AED 8.1M budget', revDelta: '▲ +3.7%', revDeltaDir: 'up',
+         gp: '62.4%', gpSub: 'vs 63.0% budget', gpDelta: '▼ −0.6 pp', gpDeltaDir: 'down',
+         fc: '33.8%', fcSub: 'Budget: 32.0%', fcDelta: '▼ +1.8 pp over', fcDeltaDir: 'down',
+         lc: '24.1%', lcSub: 'Budget: 25.0%', lcDelta: '▲ −0.9 pp fav', lcDeltaDir: 'up',
+         eb: '19.6%', ebSub: 'vs 18.5% budget', ebDelta: '▲ +1.1 pp', ebDeltaDir: 'up' },
+  QTD: { rev: 'AED 24.2M', revSub: 'vs AED 23.5M budget', revDelta: '▲ +3.0%', revDeltaDir: 'up',
+         gp: '61.9%', gpSub: 'vs 63.0% budget', gpDelta: '▼ −1.1 pp', gpDeltaDir: 'down',
+         fc: '34.4%', fcSub: 'Budget: 32.0%', fcDelta: '▼ +2.4 pp over', fcDeltaDir: 'down',
+         lc: '24.5%', lcSub: 'Budget: 25.0%', lcDelta: '▲ −0.5 pp fav', lcDeltaDir: 'up',
+         eb: '18.8%', ebSub: 'vs 18.5% budget', ebDelta: '▲ +0.3 pp', ebDeltaDir: 'up' },
+  YTD: { rev: 'AED 96.8M', revSub: 'vs AED 94.0M budget', revDelta: '▲ +3.0%', revDeltaDir: 'up',
+         gp: '61.5%', gpSub: 'vs 63.0% budget', gpDelta: '▼ −1.5 pp', gpDeltaDir: 'down',
+         fc: '34.8%', fcSub: 'Budget: 32.0%', fcDelta: '▼ +2.8 pp over', fcDeltaDir: 'down',
+         lc: '24.8%', lcSub: 'Budget: 25.0%', lcDelta: '▲ −0.2 pp fav', lcDeltaDir: 'up',
+         eb: '18.2%', ebSub: 'vs 18.5% budget', ebDelta: '▼ −0.3 pp', ebDeltaDir: 'down' }
+};
+
+const OUTLETS = [
+  { name: 'COYA Dubai',    rev: '2,840,000', vsB: '+12.4%', fc: '30.2%', bc: '20.1%', lc: '22.8%', ebitda: '28.4%', att: 92, status: 'on-track' },
+  { name: 'Nusr-Et Dubai', rev: '2,120,000', vsB: '+1.2%',  fc: '36.2%', bc: '18.4%', lc: '25.1%', ebitda: '15.8%', att: 68, status: 'at-risk' },
+  { name: 'TWIGA Dubai',   rev: '1,480,000', vsB: '−20.0%', fc: '34.0%', bc: '23.8%', lc: '26.4%', ebitda: '12.1%', att: 52, status: 'off-track' },
+  { name: 'GAIA Restaurant', rev: '1,240,000', vsB: '+4.8%', fc: '32.8%', bc: '21.2%', lc: '24.0%', ebitda: '20.2%', att: 81, status: 'on-track' },
+  { name: 'SushiSamba',    rev: '720,000',   vsB: '+2.1%',  fc: '35.1%', bc: '22.6%', lc: '23.5%', ebitda: '16.9%', att: 74, status: 'at-risk' },
+];
+
+// ── CHARTS ──
+let revChart, pieChart, coverChart;
+
+function buildCharts() {
+  const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'];
+  const actual = [7200, 7850, 8100, 7600, 8800, 8400];
+  const budget = [7000, 7500, 8000, 7800, 8500, 8100];
+
+  if (revChart) revChart.destroy();
+  revChart = new Chart(document.getElementById('revChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Actual', data: actual, backgroundColor: '#1A56DB', borderRadius: 4, borderSkipped: false },
+        { label: 'Budget', data: budget, type: 'line', borderColor: '#D97706', borderWidth: 2, borderDash: [4,3], pointBackgroundColor: '#D97706', pointRadius: 3, fill: false, tension: 0.3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'top', labels: { font: { size: 10, family: 'DM Sans' }, boxWidth: 12, padding: 10 } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: '#F3F4F6' }, ticks: { font: { size: 10 }, callback: v => 'AED ' + (v/1000).toFixed(0) + 'K' } }
+      }
+    }
+  });
+
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['COYA', 'Nusr-Et', 'TWIGA', 'GAIA', 'SushiSamba'],
+      datasets: [{ data: [33.8, 25.2, 17.6, 14.8, 8.6],
+        backgroundColor: ['#1A56DB', '#7C3AED', '#D97706', '#0D9E6A', '#DC2626'],
+        borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: { legend: { position: 'right', labels: { font: { size: 10, family: 'DM Sans' }, boxWidth: 10, padding: 8 } } }
+    }
+  });
+
+  if (coverChart) coverChart.destroy();
+  coverChart = new Chart(document.getElementById('coverChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'COYA', data: [420, 438, 445, 410, 460, 452], borderColor: '#1A56DB', backgroundColor: 'rgba(26,86,219,0.06)', fill: true, tension: 0.4, pointRadius: 3 },
+        { label: 'Nusr-Et', data: [280, 295, 290, 305, 312, 308], borderColor: '#7C3AED', fill: false, tension: 0.4, pointRadius: 3 },
+        { label: 'TWIGA', data: [195, 188, 201, 185, 210, 192], borderColor: '#D97706', fill: false, tension: 0.4, pointRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'top', labels: { font: { size: 10, family: 'DM Sans' }, boxWidth: 12, padding: 8 } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: '#F3F4F6' }, ticks: { font: { size: 10 }, callback: v => 'AED ' + v } }
+      }
+    }
+  });
+}
+
+function buildTable() {
+  const tbody = document.getElementById('outletTableBody');
+  tbody.innerHTML = OUTLETS.map(o => {
+    const pct = o.att;
+    const barColor = pct >= 80 ? '#0D9E6A' : pct >= 60 ? '#D97706' : '#DC2626';
+    const vsColor = o.vsB.startsWith('+') ? '#0D9E6A' : '#DC2626';
+    return `<tr>
+      <td class="outlet-name">${o.name}</td>
+      <td class="right">${o.rev}</td>
+      <td class="right" style="color:${vsColor};font-weight:700">${o.vsB}</td>
+      <td class="right">${o.fc}</td>
+      <td class="right">${o.bc}</td>
+      <td class="right">${o.lc}</td>
+      <td class="right" style="font-weight:700">${o.ebitda}</td>
+      <td>
+        <span class="progress-bar-wrap"><span class="progress-bar" style="width:${pct}%;background:${barColor}"></span></span>
+        <span style="font-size:10px;color:var(--text-mid)">${pct}%</span>
+      </td>
+      <td><span class="status-badge ${o.status}">${o.status === 'on-track' ? 'On Track' : o.status === 'at-risk' ? 'At Risk' : 'Off Track'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateKPIs(period) {
+  const d = DATA[period];
+  document.getElementById('kpi-rev').textContent = d.rev;
+  document.getElementById('kpi-rev-sub').textContent = d.revSub;
+  document.getElementById('kpi-rev-delta').textContent = d.revDelta;
+  document.getElementById('kpi-rev-delta').className = 'kpi-delta ' + d.revDeltaDir;
+  document.getElementById('kpi-gp').textContent = d.gp;
+  document.getElementById('kpi-gp-sub').textContent = d.gpSub;
+  document.getElementById('kpi-gp-delta').textContent = d.gpDelta;
+  document.getElementById('kpi-gp-delta').className = 'kpi-delta ' + d.gpDeltaDir;
+  document.getElementById('kpi-fc').textContent = d.fc;
+  document.getElementById('kpi-fc-sub').textContent = d.fcSub;
+  document.getElementById('kpi-fc-delta').textContent = d.fcDelta;
+  document.getElementById('kpi-fc-delta').className = 'kpi-delta ' + d.fcDeltaDir;
+  document.getElementById('kpi-lc').textContent = d.lc;
+  document.getElementById('kpi-lc-sub').textContent = d.lcSub;
+  document.getElementById('kpi-lc-delta').textContent = d.lcDelta;
+  document.getElementById('kpi-lc-delta').className = 'kpi-delta ' + d.lcDeltaDir;
+  document.getElementById('kpi-ebitda').textContent = d.eb;
+  document.getElementById('kpi-ebitda-sub').textContent = d.ebSub;
+  document.getElementById('kpi-ebitda-delta').textContent = d.ebDelta;
+  document.getElementById('kpi-ebitda-delta').className = 'kpi-delta ' + d.ebDeltaDir;
+}
+
+let currentPeriod = 'MTD';
+
+function setTab(el, period) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentPeriod = period;
+  updateKPIs(period);
+}
+
+function setNav(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function onOutletChange(val) {
+  // In a real system, this would filter all panels
+  // For demo, we show a visual cue
+  console.log('Outlet selected:', val);
+}
+
+// Init
+buildCharts();
+buildTable();
+updateKPIs('MTD');
+</script>
+</body>
+</html>
